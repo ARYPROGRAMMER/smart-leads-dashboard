@@ -4,6 +4,7 @@ import { Lead } from '../../types/lead.types'
 import { LeadStatusBadge } from './LeadStatusBadge'
 import { formatDate } from '../../utils/formatDate'
 import { Button } from '../ui/button'
+import { DropdownItem, DropdownMenu } from '../ui/dropdown-menu'
 
 export function createLeadColumns({ onView, onEdit, onDelete, canManage }: { onView: (lead: Lead) => void; onEdit: (lead: Lead) => void; onDelete: (lead: Lead) => void; canManage: boolean }): ColumnDef<Lead>[] {
   return [
@@ -24,11 +25,13 @@ export function createLeadColumns({ onView, onEdit, onDelete, canManage }: { onV
       id: 'actions',
       header: 'Actions',
       cell: ({ row }) => (
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => onView(row.original)}>View</Button>
-          {canManage ? <Button variant="outline" size="sm" onClick={() => onEdit(row.original)}>Edit</Button> : null}
-          {canManage ? <Button variant="destructive" size="sm" onClick={() => onDelete(row.original)}>Delete</Button> : null}
-        </div>
+        <DropdownMenu
+          trigger={<Button variant="outline" size="sm">Actions</Button>}
+        >
+          <DropdownItem onSelect={() => onView(row.original)}>View</DropdownItem>
+          {canManage ? <DropdownItem onSelect={() => onEdit(row.original)}>Edit</DropdownItem> : null}
+          {canManage ? <DropdownItem destructive onSelect={() => onDelete(row.original)}>Delete</DropdownItem> : null}
+        </DropdownMenu>
       )
     }
   ]
