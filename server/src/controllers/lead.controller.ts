@@ -20,3 +20,26 @@ export async function listLeads(req: Request, res: Response, next: NextFunction)
     next(error)
   }
 }
+
+const createSchema = z.object({
+  name: z.string().min(2),
+  email: z.string().email(),
+  status: z.enum(['new', 'contacted', 'qualified', 'lost']).optional(),
+  source: z.enum(['website', 'instagram', 'referral'])
+})
+export async function createLead(req: Request, res: Response, next: NextFunction) {
+  try {
+    const parsed = createSchema.parse(req.body)
+    if (!req.user) return res.status(401).json({ success: false, message: 'Unauthorized' })
+    const created = await (await import('../services/lead.service')).createLead({
+      name: parsed.name,
+      email: parsed.email,
+      status: parsed.status ?? 'new',
+      source: parsed.source,
+      createdBy: req.user._id.toString()
+    })
+    return res.status(201).json({ success: true, data: created })
+  } catch (error) {
+    next(error)
+  }
+}

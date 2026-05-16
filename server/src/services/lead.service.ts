@@ -12,3 +12,14 @@ export async function getLeads(params: LeadQueryParams & { page?: number; limit?
   const totalPages = Math.max(1, Math.ceil(totalCount / limit))
   return { leads, totalCount, totalPages, currentPage: page }
 }
+
+export async function createLead(data: { name: string; email: string; status: any; source: any; createdBy: string }) {
+  const lead = await Lead.create({
+    name: data.name,
+    email: data.email,
+    status: data.status,
+    source: data.source,
+    createdBy: data.createdBy
+  })
+  return lead
+}
