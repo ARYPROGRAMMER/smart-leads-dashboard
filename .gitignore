@@ -1,0 +1,50 @@
+# Project config (keep example only in repo)
+config.md
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+dist/
+build/
+out/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs
+*.log
+pids
+*.pid
+*.seed
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.vscode/
+.idea/
+
+# Docker
+docker-compose.override.yml
+
+# Server specific
+server/dist/
+server/node_modules/
+
+# Client specific
+client/node_modules/
+client/dist/
+
+# Misc
+.cache/
+.next/
+.parcel-cache/
+.turbo/
