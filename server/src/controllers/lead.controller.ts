@@ -43,3 +43,41 @@ export async function createLead(req: Request, res: Response, next: NextFunction
     next(error)
   }
 }
+
+const idParam = z.object({ id: z.string().min(1) })
+export async function updateLead(req: Request, res: Response, next: NextFunction) {
+  try {
+    const params = idParam.parse(req.params)
+    const parsed = createSchema.partial().parse(req.body)
+    const updated = await (await import('../services/lead.service')).updateLead(params.id, parsed as any)
+    if (!updated) return res.status(404).json({ success: false, message: 'Not found' })
+    return res.json({ success: true, data: updated })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function deleteLead(req: Request, res: Response, next: NextFunction) {
+  try {
+    const params = idParam.parse(req.params)
+    const deleted = await (await import('../services/lead.service')).deleteLead(params.id)
+    if (!deleted) return res.status(404).json({ success: false, message: 'Not found' })
+    return res.json({ success: true, data: deleted })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function exportLeads(req: Request, res: Response, next: NextFunction) {
+  try {
+    const parsed = listSchema.parse(req.query)
+    const leads = await (await import('../services/lead.service')).exportLeads({ status: parsed.status as any, source: parsed.source as any, search: parsed.search, sort: parsed.sort as any })
+    const { exportToCsv } = await import('../utils/exportToCsv')
+    const csv = exportToCsv(leads)
+    res.setHeader('Content-Type', 'text/csv')
+    res.setHeader('Content-Disposition', 'attachment; filename="leads-export.csv"')
+    return res.send(csv)
+  } catch (error) {
+    next(error)
+  }
+}

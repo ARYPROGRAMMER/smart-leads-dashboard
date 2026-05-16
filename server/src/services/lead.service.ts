@@ -23,3 +23,19 @@ export async function createLead(data: { name: string; email: string; status: an
   })
   return lead
 }
+
+export async function updateLead(id: string, updates: Partial<{ name: string; email: string; status: any; source: any }>) {
+  const lead = await Lead.findByIdAndUpdate(id, updates, { new: true, runValidators: true })
+  return lead
+}
+
+export async function deleteLead(id: string) {
+  const lead = await Lead.findByIdAndDelete(id)
+  return lead
+}
+
+export async function exportLeads(params: LeadQueryParams) {
+  const { query, sort } = buildLeadQuery(params)
+  const leads = await Lead.find(query).sort(sort as any).lean()
+  return leads
+}
