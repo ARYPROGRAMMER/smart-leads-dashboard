@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import * as leadService from '../services/lead.service'
 import { z } from 'zod'
-const listSchema = z.object({
+export const listSchema = z.object({
   status: z.enum(['new', 'contacted', 'qualified', 'lost']).optional(),
   source: z.enum(['website', 'instagram', 'referral']).optional(),
   search: z.string().optional(),
@@ -9,12 +9,13 @@ const listSchema = z.object({
   page: z.string().optional(),
   limit: z.string().optional()
 })
+export type ListSchema = z.infer<typeof listSchema>
 export async function listLeads(req: Request, res: Response, next: NextFunction) {
   try {
-    const parsed = listSchema.parse(req.query)
+    const parsed = req.query as ListSchema
     const page = parsed.page ? parseInt(parsed.page, 10) : undefined
     const limit = parsed.limit ? parseInt(parsed.limit, 10) : undefined
-    const result = await leadService.getLeads({ status: parsed.status as any, source: parsed.source as any, search: parsed.search, sort: parsed.sort as any, page, limit })
+    const result = await leadService.getLeads({ status: parsed.status, source: parsed.source, search: parsed.search, sort: parsed.sort, page, limit })
     return res.json({ success: true, data: result })
   } catch (error) {
     next(error)
@@ -41,17 +42,18 @@ export async function getLead(req: Request, res: Response, next: NextFunction) {
   }
 }
 
-const createSchema = z.object({
+export const createSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
   status: z.enum(['new', 'contacted', 'qualified', 'lost']).optional(),
   source: z.enum(['website', 'instagram', 'referral'])
 })
+export type CreateLeadInput = z.infer<typeof createSchema>
 export async function createLead(req: Request, res: Response, next: NextFunction) {
   try {
-    const parsed = createSchema.parse(req.body)
+    const parsed = req.body as CreateLeadInput
     if (!req.user) return res.status(401).json({ success: false, message: 'Unauthorized' })
-    const created = await (await import('../services/lead.service')).createLead({
+    const created = await leadService.createLead({
       name: parsed.name,
       email: parsed.email,
       status: parsed.status ?? 'new',
@@ -64,12 +66,13 @@ export async function createLead(req: Request, res: Response, next: NextFunction
   }
 }
 
-const idParam = z.object({ id: z.string().min(1) })
+export const idParam = z.object({ id: z.string().min(1) })
+export type LeadIdParam = z.infer<typeof idParam>
 export async function updateLead(req: Request, res: Response, next: NextFunction) {
   try {
-    const params = idParam.parse(req.params)
-    const parsed = createSchema.partial().parse(req.body)
-    const updated = await (await import('../services/lead.service')).updateLead(params.id, parsed as any)
+    const params = req.params as LeadIdParam
+    const parsed = req.body as Partial<CreateLeadInput>
+    const updated = await leadService.updateLead(params.id, parsed)
     if (!updated) return res.status(404).json({ success: false, message: 'Not found' })
     return res.json({ success: true, data: updated })
   } catch (error) {
@@ -79,8 +82,8 @@ export async function updateLead(req: Request, res: Response, next: NextFunction
 
 export async function deleteLead(req: Request, res: Response, next: NextFunction) {
   try {
-    const params = idParam.parse(req.params)
-    const deleted = await (await import('../services/lead.service')).deleteLead(params.id)
+    const params = req.params as LeadIdParam
+    const deleted = await leadService.deleteLead(params.id)
     if (!deleted) return res.status(404).json({ success: false, message: 'Not found' })
     return res.json({ success: true, data: deleted })
   } catch (error) {
@@ -90,8 +93,8 @@ export async function deleteLead(req: Request, res: Response, next: NextFunction
 
 export async function exportLeads(req: Request, res: Response, next: NextFunction) {
   try {
-    const parsed = listSchema.parse(req.query)
-    const leads = await (await import('../services/lead.service')).exportLeads({ status: parsed.status as any, source: parsed.source as any, search: parsed.search, sort: parsed.sort as any })
+    const parsed = req.query as ListSchema
+    const leads = await leadService.exportLeads({ status: parsed.status, source: parsed.source, search: parsed.search, sort: parsed.sort })
     const { exportToCsv } = await import('../utils/exportToCsv')
     const csv = exportToCsv(leads)
     res.setHeader('Content-Type', 'text/csv')

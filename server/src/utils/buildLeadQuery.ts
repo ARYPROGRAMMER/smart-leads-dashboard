@@ -6,7 +6,7 @@ export interface LeadQueryParams {
   search?: string
   sort?: 'latest' | 'oldest'
 }
-export function buildLeadQuery(params: LeadQueryParams): { query: FilterQuery<ILead>; sort: { [key: string]: 1 | -1 } } {
+export function buildLeadQuery(params: LeadQueryParams): { query: FilterQuery<ILead>; sort: Array<[string, 1 | -1]> } {
   const query: FilterQuery<ILead> = {}
   if (params.status) query.status = params.status
   if (params.source) query.source = params.source
@@ -14,6 +14,6 @@ export function buildLeadQuery(params: LeadQueryParams): { query: FilterQuery<IL
     const regex = new RegExp(params.search, 'i')
     query.$or = [{ name: regex }, { email: regex }]
   }
-  const sort: { [key: string]: 1 | -1 } = { createdAt: params.sort === 'oldest' ? 1 : -1 }
+  const sort: Array<[string, 1 | -1]> = [['createdAt', params.sort === 'oldest' ? 1 : -1]]
   return { query, sort }
 }

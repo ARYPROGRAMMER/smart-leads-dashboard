@@ -8,6 +8,7 @@ import {
 import { Lead } from '../../types/lead.types'
 import { createLeadColumns } from './LeadTableColumns'
 import { Button } from '../ui/button'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table'
 
 interface LeadTableProps {
   leads: Lead[]
@@ -34,30 +35,30 @@ export function LeadTable({ leads, totalPages, currentPage, totalCount, onPageCh
   return (
     <div className="space-y-4">
       <div className="overflow-hidden rounded-3xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] shadow-soft">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead className="bg-[rgba(148,163,184,0.06)] text-slate-500 dark:text-slate-400">
+        <Table>
+          <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id}>
+              <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <th key={header.id} className="px-4 py-4 font-medium">
+                  <TableHead key={header.id} className="px-4 py-4">
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                  </th>
+                  </TableHead>
                 ))}
-              </tr>
+              </TableRow>
             ))}
-          </thead>
-          <tbody>
+          </TableHeader>
+          <TableBody>
             {table.getRowModel().rows.map((row) => (
-              <tr key={row.id} className="border-t border-[rgb(var(--border))]">
+              <TableRow key={row.id}>
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="px-4 py-4 align-middle">
+                  <TableCell key={cell.id}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
+                  </TableCell>
                 ))}
-              </tr>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm text-slate-500 dark:text-slate-400">{totalCount} total leads</div>

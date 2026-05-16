@@ -3,7 +3,7 @@ services:
     image: mongo:7
     restart: unless-stopped
     ports:
-      - '27017:27017'
+      - '${MONGO_PORT:-27017}:27017'
     volumes:
       - mongo-data:/data/db
     healthcheck:
@@ -17,7 +17,7 @@ services:
       context: ./server
     restart: unless-stopped
     ports:
-      - '5000:5000'
+      - '${SERVER_PORT:-5000}:5000'
     env_file:
       - ./server/.env
     depends_on:
@@ -31,7 +31,7 @@ services:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL}
     restart: unless-stopped
     ports:
-      - '3000:80'
+      - '${CLIENT_PORT:-3000}:80'
     depends_on:
       - server
 
