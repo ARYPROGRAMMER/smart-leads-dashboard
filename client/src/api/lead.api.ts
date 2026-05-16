@@ -52,6 +52,12 @@ export async function fetchLeads(filters: LeadFilters): Promise<LeadListResponse
   }
 }
 
+export async function fetchLead(id: string): Promise<Lead> {
+  const response = await axiosInstance.get<ApiResponse<LeadDocument>>(`/leads/${id}`)
+  if (!response.data.success) throw new Error(response.data.message)
+  return mapLead(response.data.data)
+}
+
 export async function createLead(payload: LeadFormValues): Promise<Lead> {
   const response = await axiosInstance.post<ApiResponse<LeadDocument>>('/leads', payload)
   if (!response.data.success) throw new Error(response.data.message)

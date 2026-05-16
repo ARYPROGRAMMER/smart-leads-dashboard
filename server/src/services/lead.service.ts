@@ -42,6 +42,11 @@ export async function getLeads(params: LeadQueryParams & { page?: number; limit?
   return { leads, totalCount, totalPages, currentPage: page }
 }
 
+export async function getLeadById(id: string) {
+  const lead = await Lead.findById(id).lean()
+  return lead
+}
+
 export async function createLead(data: { name: string; email: string; status: any; source: any; createdBy: string }) {
   const lead = await Lead.create({
     name: data.name,

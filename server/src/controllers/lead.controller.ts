@@ -30,6 +30,17 @@ export async function dashboardStats(req: Request, res: Response, next: NextFunc
   }
 }
 
+export async function getLead(req: Request, res: Response, next: NextFunction) {
+  try {
+    const params = idParam.parse(req.params)
+    const lead = await leadService.getLeadById(params.id)
+    if (!lead) return res.status(404).json({ success: false, message: 'Not found' })
+    return res.json({ success: true, data: lead })
+  } catch (error) {
+    next(error)
+  }
+}
+
 const createSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
