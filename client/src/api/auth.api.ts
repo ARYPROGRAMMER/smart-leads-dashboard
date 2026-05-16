@@ -1,16 +1,27 @@
-import axios, { setAuthToken } from './axiosInstance'
-type User = { id: string; name: string; email: string; role: string }
-export async function register(payload: { name: string; email: string; password: string; role?: string }) {
-  const res = await axios.post('/auth/register', payload)
-  setAuthToken(res.data.data.token)
-  return res.data.data
+import axiosInstance from './axiosInstance'
+import { ApiResponse } from '../types/api.types'
+import { LoginInput, RegisterInput } from '../lib/zodSchemas'
+import { User } from '../types/user.types'
+
+interface AuthPayload {
+  token: string
+  user: User
 }
-export async function login(payload: { email: string; password: string }) {
-  const res = await axios.post('/auth/login', payload)
-  setAuthToken(res.data.data.token)
-  return res.data.data
+
+export async function register(payload: RegisterInput): Promise<AuthPayload> {
+  const response = await axiosInstance.post<ApiResponse<AuthPayload>>('/auth/register', payload)
+  if (!response.data.success) throw new Error(response.data.message)
+  return response.data.data
 }
-export async function me() {
-  const res = await axios.get('/auth/me')
-  return res.data.data as User
+
+export async function login(payload: LoginInput): Promise<AuthPayload> {
+  const response = await axiosInstance.post<ApiResponse<AuthPayload>>('/auth/login', payload)
+  if (!response.data.success) throw new Error(response.data.message)
+  return response.data.data
+}
+
+export async function me(): Promise<User> {
+  const response = await axiosInstance.get<ApiResponse<User>>('/auth/me')
+  if (!response.data.success) throw new Error(response.data.message)
+  return response.data.data
 }

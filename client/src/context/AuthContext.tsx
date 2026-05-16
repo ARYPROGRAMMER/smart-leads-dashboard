@@ -1,39 +1,58 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useMemo, useState } from 'react'
 import * as authApi from '../api/auth.api'
 import { setAuthToken } from '../api/axiosInstance'
-type AuthState = { user: any | null; token: string | null }
-const AuthContext = createContext<any>(null)
+import { User } from '../types/user.types'
+
+interface AuthContextValue {
+  user: User | null
+  token: string | null
+  login: (values: { email: string; password: string }) => Promise<void>
+  register: (values: { name: string; email: string; password: string }) => Promise<void>
+  logout: () => void
+  refreshUser: () => Promise<void>
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null)
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<AuthState>({ user: null, token: null })
-  useEffect(() => {
-    if (state.token) setAuthToken(state.token)
-  }, [state.token])
+  const [user, setUser] = useState<User | null>(null)
+  const [token, setToken] = useState<string | null>(null)
+
   async function login(values: { email: string; password: string }) {
     const data = await authApi.login(values)
-    setState({ user: data.user, token: data.token })
-    return data
+    setUser(data.user)
+    setToken(data.token)
+    setAuthToken(data.token)
   }
+
   async function register(values: { name: string; email: string; password: string }) {
     const data = await authApi.register(values)
-    setState({ user: data.user, token: data.token })
-    return data
+    setUser(data.user)
+    setToken(data.token)
+    setAuthToken(data.token)
   }
-  async function loadMe() {
-    try {
-      const user = await authApi.me()
-      setState((s) => ({ ...s, user }))
-      return user
-    } catch {
-      setState({ user: null, token: null })
-      return null
-    }
+
+  async function refreshUser() {
+    if (!token) return
+    const currentUser = await authApi.me()
+    setUser(currentUser)
   }
+
   function logout() {
-    setState({ user: null, token: null })
+    setUser(null)
+    setToken(null)
     setAuthToken(null)
   }
-  return <AuthContext.Provider value={{ ...state, login, register, logout, loadMe }}>{children}</AuthContext.Provider>
+
+  const value = useMemo(() => ({ user, token, login, register, logout, refreshUser }), [user, token])
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
+
 export function useAuthContext() {
-  return useContext(AuthContext)
+  const context = useContext(AuthContext)
+  if (!context) {
+    throw new Error('useAuthContext must be used within AuthProvider')
+  }
+  return context
 }
