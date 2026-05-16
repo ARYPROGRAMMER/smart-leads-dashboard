@@ -1,25 +1,60 @@
-import React, { useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 interface DropdownMenuProps {
-  trigger: React.ReactNode
+  trigger: React.ReactElement
   children: React.ReactNode
 }
 
 export function DropdownMenu({ trigger, children }: DropdownMenuProps) {
   const [open, setOpen] = useState(false)
+  const [position, setPosition] = useState({ top: 0, left: 0, minWidth: 0 })
+  const triggerWrapRef = useRef<HTMLSpanElement | null>(null)
 
-  return (
-    <div className="relative inline-block text-left">
-      <button type="button" onClick={() => setOpen((value) => !value)}>{trigger}</button>
-      {open ? (
+  useEffect(() => {
+    if (!open || !triggerWrapRef.current) return
+
+    const rect = triggerWrapRef.current.getBoundingClientRect()
+    setPosition({
+      top: rect.bottom + 8,
+      left: Math.max(8, rect.right - 176),
+      minWidth: rect.width
+    })
+  }, [open])
+
+  const triggerElement = React.isValidElement(trigger)
+    ? React.cloneElement(trigger as React.ReactElement<{ onClick?: React.MouseEventHandler }>, {
+        onClick: (event: React.MouseEvent) => {
+          trigger.props.onClick?.(event)
+          if (!event.defaultPrevented) {
+            setOpen((value) => !value)
+          }
+        },
+        'aria-expanded': open,
+        'aria-haspopup': 'menu'
+      })
+    : trigger
+
+  const menu = open
+    ? createPortal(
         <>
-          <button type="button" className="fixed inset-0 z-20" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 z-30 mt-2 w-44 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--background))] p-2 shadow-soft">
+          <button type="button" className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div
+            className="fixed z-50 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--background))] p-2 shadow-soft"
+            style={{ top: position.top, left: position.left, minWidth: position.minWidth }}
+          >
             <div onClick={() => setOpen(false)}>{children}</div>
           </div>
-        </>
-      ) : null}
-    </div>
+        </>,
+        document.body
+      )
+    : null
+
+  return (
+    <span ref={triggerWrapRef} className="relative inline-flex text-left">
+      {triggerElement}
+      {menu}
+    </span>
   )
 }
 

@@ -47,7 +47,7 @@ export function LeadFilters({
         {canExport ? <ExportButton filters={filters} /> : null}
       </div>
       {hasFilters ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgb(var(--border))] bg-[rgba(59,130,246,0.06)] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--background))] px-4 py-3">
           <div className="text-sm text-slate-600 dark:text-slate-300">Filters are active</div>
           <Button variant="outline" size="sm" onClick={resetFilters}>Clear all</Button>
         </div>

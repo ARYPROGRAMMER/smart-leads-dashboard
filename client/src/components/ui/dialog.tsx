@@ -17,8 +17,8 @@ export function Dialog({ open, onOpenChange, title, description, children, onCon
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      <button className="absolute inset-0 bg-slate-950/50" onClick={() => onOpenChange(false)} type="button" />
-      <div className="relative w-full max-w-lg rounded-3xl border border-[rgb(var(--border))] bg-[rgb(var(--background))] p-6 shadow-soft animate-fadeIn">
+      <button className="absolute inset-0 z-0 bg-slate-950/55 backdrop-blur-[2px]" onClick={() => onOpenChange(false)} type="button" />
+      <div className="relative z-10 w-full max-w-lg rounded-3xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] p-6 shadow-soft animate-fadeIn">
         <div className="text-lg font-semibold">{title}</div>
         {description ? <div className="mt-2 text-sm text-slate-500 dark:text-slate-400">{description}</div> : null}
         {children ? <div className="mt-4">{children}</div> : null}

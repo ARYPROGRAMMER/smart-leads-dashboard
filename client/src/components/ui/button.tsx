@@ -11,8 +11,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   default: 'bg-[rgb(var(--primary))] text-[rgb(var(--primary-foreground))] hover:opacity-90',
-  secondary: 'bg-[rgb(var(--muted))] text-[rgb(var(--foreground))] hover:opacity-90',
-  outline: 'border border-[rgb(var(--border))] bg-transparent hover:bg-[rgba(148,163,184,0.08)]',
+  secondary: 'bg-[rgb(var(--muted))] text-[rgb(var(--foreground))] hover:bg-[rgba(148,163,184,0.22)]',
+  outline: 'border border-[rgb(var(--border))] bg-[rgb(var(--card))] hover:bg-[rgba(148,163,184,0.08)]',
   ghost: 'bg-transparent hover:bg-[rgba(148,163,184,0.08)]',
   destructive: 'bg-[rgb(var(--destructive))] text-[rgb(var(--destructive-foreground))] hover:opacity-90'
 }
@@ -29,7 +29,7 @@ export function Button({ className, variant = 'default', size = 'md', type = 'bu
     <button
       type={type}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition disabled:cursor-not-allowed disabled:opacity-60',
+        'inline-flex items-center justify-center gap-2 rounded-2xl font-medium transition disabled:cursor-not-allowed disabled:opacity-60',
         variantClasses[variant],
         sizeClasses[size],
         className

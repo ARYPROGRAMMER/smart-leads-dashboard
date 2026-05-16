@@ -6,14 +6,19 @@ import { registerSchema, RegisterInput } from '../lib/zodSchemas'
 import { useAuth } from '../hooks/useAuth'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Input } from '../components/ui/input'
+import { Select } from '../components/ui/select'
 import { Button } from '../components/ui/button'
 import { AuroraBackground } from '../components/dashboard/AuroraBackground'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../components/ui/form'
+import { userRoles } from '../constants/roleConstants'
 
 export default function RegisterPage() {
   const { register: registerUser } = useAuth()
   const navigate = useNavigate()
-  const form = useForm<RegisterInput>({ resolver: zodResolver(registerSchema) })
+  const form = useForm<RegisterInput>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { role: userRoles.sales }
+  })
 
   async function onSubmit(values: RegisterInput) {
     await registerUser(values)
@@ -63,6 +68,21 @@ export default function RegisterPage() {
                         <Input type="password" {...field} />
                       </FormControl>
                       <FormMessage message={form.formState.errors.password?.message} />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Role</FormLabel>
+                      <FormControl>
+                        <Select {...field}>
+                          <option value={userRoles.sales}>Sales</option>
+                          <option value={userRoles.admin}>Admin</option>
+                        </Select>
+                      </FormControl>
+                      <FormMessage message={form.formState.errors.role?.message} />
                     </FormItem>
                   )}
                 />
