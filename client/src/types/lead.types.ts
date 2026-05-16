@@ -24,3 +24,15 @@ export interface LeadFormValues {
   status: LeadStatus
   source: LeadSource
 }
+
+export interface LeadDashboardStats {
+  totalLeads: number
+  newLeads: number
+  qualifiedLeads: number
+  contactedLeads: number
+  lostLeads: number
+  websiteLeads: number
+  instagramLeads: number
+  referralLeads: number
+  recentLeads: Lead[]
+}

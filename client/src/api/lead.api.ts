@@ -1,6 +1,6 @@
 import axiosInstance from './axiosInstance'
 import { ApiResponse } from '../types/api.types'
-import { Lead, LeadFormValues, LeadListResponse, LeadSource, LeadStatus } from '../types/lead.types'
+import { Lead, LeadDashboardStats, LeadFormValues, LeadListResponse, LeadSource, LeadStatus } from '../types/lead.types'
 import { LeadFilters } from '../types/filter.types'
 
 interface LeadDocument {
@@ -82,4 +82,10 @@ export async function exportLeads(filters: LeadFilters): Promise<string> {
   })
 
   return await response.data.text()
+}
+
+export async function fetchLeadStats(): Promise<LeadDashboardStats> {
+  const response = await axiosInstance.get<ApiResponse<LeadDashboardStats>>('/leads/stats')
+  if (!response.data.success) throw new Error(response.data.message)
+  return response.data.data
 }

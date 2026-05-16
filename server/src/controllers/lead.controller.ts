@@ -21,6 +21,15 @@ export async function listLeads(req: Request, res: Response, next: NextFunction)
   }
 }
 
+export async function dashboardStats(req: Request, res: Response, next: NextFunction) {
+  try {
+    const stats = await leadService.getDashboardStats()
+    return res.json({ success: true, data: stats })
+  } catch (error) {
+    next(error)
+  }
+}
+
 const createSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { fetchLeads } from '../api/lead.api'
+import { fetchLeadStats } from '../api/lead.api'
 import { useAuth } from '../hooks/useAuth'
 import { DashboardHero } from '../components/dashboard/DashboardHero'
 import { BlurFade } from '../components/dashboard/BlurFade'
@@ -12,25 +12,25 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { formatDate } from '../utils/formatDate'
 import { Button } from '../components/ui/button'
 import { Lead } from '../types/lead.types'
-import { LeadFilters } from '../types/filter.types'
+
 
 export default function DashboardPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [filters] = useState<LeadFilters>({ status: '', source: '', search: '', sort: 'latest', page: 1, limit: 1000 })
-  const { data, isLoading } = useQuery({ queryKey: ['dashboard', 'leads'], queryFn: () => fetchLeads(filters) })
-  const leads = data?.leads ?? []
+  const { data, isLoading } = useQuery({ queryKey: ['dashboard', 'stats'], queryFn: fetchLeadStats })
+  const leads = data?.recentLeads ?? []
 
   const stats = useMemo(() => {
-    const totalLeads = leads.length
-    const newLeads = leads.filter((lead) => lead.status === 'new').length
-    const qualifiedLeads = leads.filter((lead) => lead.status === 'qualified').length
-    const website = leads.filter((lead) => lead.source === 'website').length
-    const instagram = leads.filter((lead) => lead.source === 'instagram').length
-    const referral = leads.filter((lead) => lead.source === 'referral').length
-    const recentLeads = [...leads].sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()).slice(0, 5)
-    return { totalLeads, newLeads, qualifiedLeads, website, instagram, referral, recentLeads }
-  }, [leads])
+    return {
+      totalLeads: data?.totalLeads ?? 0,
+      newLeads: data?.newLeads ?? 0,
+      qualifiedLeads: data?.qualifiedLeads ?? 0,
+      website: data?.websiteLeads ?? 0,
+      instagram: data?.instagramLeads ?? 0,
+      referral: data?.referralLeads ?? 0,
+      recentLeads: leads
+    }
+  }, [data, leads])
 
   return (
     <BlurFade>
