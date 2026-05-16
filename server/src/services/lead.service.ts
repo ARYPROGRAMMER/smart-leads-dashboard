@@ -6,7 +6,7 @@ export async function getLeads(params: LeadQueryParams & { page?: number; limit?
   const { query, sort } = buildLeadQuery(params)
   const skip = (page - 1) * limit
   const [leads, totalCount] = await Promise.all([
-    Lead.find(query).sort(sort).skip(skip).limit(limit).lean(),
+    Lead.find(query).sort(sort as any).skip(skip).limit(limit).lean(),
     Lead.countDocuments(query)
   ])
   const totalPages = Math.max(1, Math.ceil(totalCount / limit))
