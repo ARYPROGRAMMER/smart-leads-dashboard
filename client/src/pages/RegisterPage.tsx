@@ -1,28 +1,40 @@
-import React from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { registerSchema, RegisterInput } from '../lib/zodSchemas'
-import { useAuth } from '../hooks/useAuth'
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
-import { Input } from '../components/ui/input'
-import { Select } from '../components/ui/select'
-import { Button } from '../components/ui/button'
-import { AuroraBackground } from '../components/dashboard/AuroraBackground'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../components/ui/form'
-import { userRoles } from '../constants/roleConstants'
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { registerSchema, RegisterInput } from "../lib/zodSchemas";
+import { useAuth } from "../hooks/useAuth";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
+import { Input } from "../components/ui/input";
+import { Select } from "../components/ui/select";
+import { Button } from "../components/ui/button";
+import { AuroraBackground } from "../components/dashboard/AuroraBackground";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "../components/ui/form";
+import { userRoles } from "../constants/roleConstants";
 
 export default function RegisterPage() {
-  const { register: registerUser } = useAuth()
-  const navigate = useNavigate()
+  const { register: registerUser } = useAuth();
+  const navigate = useNavigate();
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { role: userRoles.sales }
-  })
+    defaultValues: { role: userRoles.sales },
+  });
 
   async function onSubmit(values: RegisterInput) {
-    await registerUser(values)
-    navigate('/dashboard')
+    await registerUser(values);
+    navigate("/dashboard");
   }
 
   return (
@@ -34,7 +46,10 @@ export default function RegisterPage() {
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+              <form
+                className="space-y-4"
+                onSubmit={form.handleSubmit(onSubmit)}
+              >
                 <FormField
                   name="name"
                   render={({ field }) => (
@@ -43,7 +58,9 @@ export default function RegisterPage() {
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
-                      <FormMessage message={form.formState.errors.name?.message} />
+                      <FormMessage
+                        message={form.formState.errors.name?.message}
+                      />
                     </FormItem>
                   )}
                 />
@@ -55,7 +72,9 @@ export default function RegisterPage() {
                       <FormControl>
                         <Input type="email" {...field} />
                       </FormControl>
-                      <FormMessage message={form.formState.errors.email?.message} />
+                      <FormMessage
+                        message={form.formState.errors.email?.message}
+                      />
                     </FormItem>
                   )}
                 />
@@ -67,7 +86,9 @@ export default function RegisterPage() {
                       <FormControl>
                         <Input type="password" {...field} />
                       </FormControl>
-                      <FormMessage message={form.formState.errors.password?.message} />
+                      <FormMessage
+                        message={form.formState.errors.password?.message}
+                      />
                     </FormItem>
                   )}
                 />
@@ -82,19 +103,33 @@ export default function RegisterPage() {
                           <option value={userRoles.admin}>Admin</option>
                         </Select>
                       </FormControl>
-                      <FormMessage message={form.formState.errors.role?.message} />
+                      <FormMessage
+                        message={form.formState.errors.role?.message}
+                      />
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting ? 'Creating…' : 'Create account'}</Button>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={form.formState.isSubmitting}
+                >
+                  {form.formState.isSubmitting ? "Creating…" : "Create account"}
+                </Button>
               </form>
             </Form>
             <div className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
-              Already have an account? <Link className="font-medium text-[rgb(var(--primary))]" to="/login">Sign in</Link>
+              Already have an account?{" "}
+              <Link
+                className="font-medium text-[rgb(var(--primary))]"
+                to="/login"
+              >
+                Sign in
+              </Link>
             </div>
           </CardContent>
         </Card>
       </div>
     </AuroraBackground>
-  )
+  );
 }

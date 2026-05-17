@@ -10,7 +10,8 @@ export function ThemeToggle() {
 
   useEffect(() => {
     const storedTheme = window.localStorage.getItem('theme') as 'light' | 'dark' | null
-    const initialTheme = storedTheme ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    // Default to light theme if no stored preference; ignore system color scheme
+    const initialTheme = storedTheme ?? 'light'
     setTheme(initialTheme)
     applyTheme(initialTheme)
   }, [])

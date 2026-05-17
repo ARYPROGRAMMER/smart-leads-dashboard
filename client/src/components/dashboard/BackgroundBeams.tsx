@@ -1,5 +1,5 @@
-import React from 'react'
+import React from "react";
 
 export function BackgroundBeams({ children }: { children: React.ReactNode }) {
-  return <div className="relative overflow-hidden">{children}</div>
+  return <div className="relative overflow-hidden">{children}</div>;
 }

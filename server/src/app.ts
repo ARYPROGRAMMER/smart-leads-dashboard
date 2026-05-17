@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import authRoutes from "./routes/auth.routes";
-import leadRoutes from './routes/lead.routes';
+import leadRoutes from "./routes/lead.routes";
 import { handleErrors } from "./middleware/handleErrors";
 import { requestLogger } from "./middleware/requestLogger";
 const app = express();
